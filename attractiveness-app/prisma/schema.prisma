@@ -1,0 +1,53 @@
+// Prisma schema for The Aesthetic Blueprint
+// Database: Vercel Postgres (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Submission {
+  id               String   @id @default(cuid())
+
+  // Stripe payment info
+  stripeSessionId  String   @unique
+  stripePaymentId  String?
+
+  // Customer information
+  customerEmail    String
+  customerName     String
+
+  // Questionnaire responses
+  age              Int
+  styleGoals       String   @db.Text
+  budgetRange      String
+  lifestyle        String   @db.Text
+  bodyType         String?
+  concerns         String?  @db.Text
+
+  // Image URLs (stored in UploadThing)
+  frontImageUrl    String
+  sideImageUrl     String
+  lifestyleImageUrl String
+
+  // Status tracking
+  status           SubmissionStatus @default(PENDING)
+
+  // Timestamps
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([stripeSessionId])
+  @@index([customerEmail])
+  @@index([status])
+}
+
+enum SubmissionStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
